@@ -83,6 +83,34 @@ subcommand:level 1
 ''');
       });
 
+      test(
+        'should complete the current command in zsh, not the whole line',
+        () async {
+          final output = StringBuffer();
+          when(() {
+            commandRunner.completionLogger.info(any());
+          }).thenAnswer((invocation) {
+            output.writeln(invocation.positionalArguments.first);
+          });
+
+          // zsh sets COMP_LINE to the whole command line, but passes only the
+          // words of the current command after `completion --`.
+          const line = 'test_cli subcommand | test_cli ';
+          commandRunner.environmentOverride = {
+            'SHELL': '/foo/bar/zsh',
+            'COMP_LINE': line,
+            'COMP_POINT': '${line.length}',
+            'COMP_CWORD': '1',
+          };
+          await commandRunner.run(['completion', '--', 'test_cli', '']);
+
+          expect(output.toString(), '''
+subcommand:level 1
+--help:Print this usage information.
+''');
+        },
+      );
+
       test('should suppress error messages', () async {
         final output = StringBuffer();
         when(() {
