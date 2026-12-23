@@ -14,7 +14,7 @@ import 'package:cli_completion/parser.dart';
 /// for completions.
 class HandleCompletionRequestCommand<T> extends Command<T> {
   /// {@macro handle_completion_request_command}
-  HandleCompletionRequestCommand();
+  new();
 
   @override
   String get description {
@@ -38,9 +38,13 @@ class HandleCompletionRequestCommand<T> extends Command<T> {
   @override
   FutureOr<T>? run() {
     try {
-      // Get completion request params from the environment
+      // Get completion request params from the environment. zsh sets
+      // COMP_LINE to the whole command line, so in zsh the arguments are read
+      // from the words of the current command, which the script passes after
+      // `completion --`.
       final completionState = CompletionState.fromEnvironment(
         runner.environmentOverride,
+        runner.systemShell == SystemShell.zsh ? argResults?.rest : null,
       );
 
       // If the parameters in the environment are not supported or invalid,
