@@ -39,8 +39,15 @@ class CompletionState extends Equatable {
 
   /// Creates a [CompletionState] from the environment variables set by the
   /// shell script.
+  ///
+  /// [words] are the words of the command being completed, as passed by the
+  /// shell script after `completion --`. When they include the word at
+  /// `COMP_CWORD`, the arguments are read from them instead of from
+  /// `COMP_LINE`. In zsh, `COMP_LINE` holds the whole command line, including
+  /// any commands before a `|`, `&&` or `;`.
   static CompletionState? fromEnvironment([
     Map<String, String>? environmentOverride,
+    Iterable<String>? words,
   ]) {
     final environment = environmentOverride ?? Platform.environment;
     final compCword = environment['COMP_CWORD'];
@@ -58,7 +65,10 @@ class CompletionState extends Equatable {
       return null;
     }
 
-    final args = line.trimLeft().split(' ').skip(1);
+    final wordList = words?.toList() ?? const <String>[];
+    final args = cwordInt >= 0 && cwordInt < wordList.length
+        ? wordList.take(cwordInt + 1).skip(1)
+        : line.trimLeft().split(' ').skip(1);
 
     if (pointInt < line.length) {
       // Do not complete when the cursor is not at the end of the line

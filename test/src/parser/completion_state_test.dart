@@ -37,6 +37,68 @@ void main() {
         );
       });
 
+      test('reads the arguments from words when they are given', () {
+        // In zsh, COMP_LINE is the whole command line, including commands
+        // before a pipe or `&&`. The words only hold the current command.
+        const line = 'example_cli foo | example_cli some_command --discrete ';
+        final environment = <String, String>{
+          'COMP_LINE': line,
+          'COMP_POINT': '${line.length}',
+          'COMP_CWORD': '3',
+        };
+        final state = CompletionState.fromEnvironment(environment, [
+          'example_cli',
+          'some_command',
+          '--discrete',
+          '',
+        ]);
+        expect(state, isNotNull);
+        expect(state!.line, line);
+        expect(state.args, ['some_command', '--discrete', '']);
+      });
+
+      test('ignores words after the word being completed', () {
+        const line = 'example_cli some_command ';
+        final environment = <String, String>{
+          'COMP_LINE': line,
+          'COMP_POINT': '${line.length}',
+          'COMP_CWORD': '1',
+        };
+        final state = CompletionState.fromEnvironment(environment, [
+          'example_cli',
+          'some_command',
+          '--discrete',
+        ]);
+        expect(state!.args, ['some_command']);
+      });
+
+      test('reads the arguments from COMP_LINE when words are empty', () {
+        const line = 'example_cli some_command --discrete foo';
+        final environment = <String, String>{
+          'COMP_LINE': line,
+          'COMP_POINT': '${line.length}',
+          'COMP_CWORD': '3',
+        };
+        final state = CompletionState.fromEnvironment(environment, const []);
+        expect(state!.args, ['some_command', '--discrete', 'foo']);
+      });
+
+      test(
+        'reads the arguments from COMP_LINE when COMP_CWORD is not in words',
+        () {
+          const line = 'example_cli some_command --discrete foo';
+          final environment = <String, String>{
+            'COMP_LINE': line,
+            'COMP_POINT': '${line.length}',
+            'COMP_CWORD': '3',
+          };
+          final state = CompletionState.fromEnvironment(environment, [
+            'example_cli',
+          ]);
+          expect(state!.args, ['some_command', '--discrete', 'foo']);
+        },
+      );
+
       test('returns null when no environment variables are set', () {
         expect(CompletionState.fromEnvironment(), isNull);
       });
