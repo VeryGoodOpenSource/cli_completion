@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.8.0](https://github.com/VeryGoodOpenSource/cli_completion/compare/v0.7.0...v0.8.0) (2026-12-23)
+
+
+### Features
+
+* upgrade to very_good_analysis 11.1.0-rc.1 ([#151](https://github.com/VeryGoodOpenSource/cli_completion/issues/151)) ([23cf4bf](https://github.com/VeryGoodOpenSource/cli_completion/commit/23cf4bfb899f4d37d8747d424384e1998ecd85cf))
+
+
+### Bug Fixes
+
+* complete the current command in zsh after a pipe or `&&` ([#152](https://github.com/VeryGoodOpenSource/cli_completion/issues/152)) ([30d8e8e](https://github.com/VeryGoodOpenSource/cli_completion/commit/30d8e8e984ac2a96602162755496df8a389362bc))
+
 ## [0.7.0](https://github.com/VeryGoodOpenSource/cli_completion/compare/v0.6.0...v0.7.0) (2026-11-25)
 
 
