@@ -414,6 +414,90 @@ void main() {
         },
       );
 
+      test('auto install is enabled by default', () {
+        final installation = CompletionInstallation(
+          logger: logger,
+          isWindows: false,
+          environment: {'HOME': tempDir.path},
+          configuration: zshConfiguration,
+        );
+
+        expect(installation.isAutoInstallEnabled, isTrue);
+      });
+
+      test('setAutoInstallEnabled persists the given value', () {
+        final installation = CompletionInstallation(
+          logger: logger,
+          isWindows: false,
+          environment: {'HOME': tempDir.path},
+          configuration: zshConfiguration,
+        );
+
+        installation.setAutoInstallEnabled(enabled: false);
+
+        expect(installation.isAutoInstallEnabled, isFalse);
+
+        final completionConfiguration = CompletionConfiguration.fromFile(
+          installation.completionConfigurationFile,
+        );
+        expect(completionConfiguration.enabled, isFalse);
+      });
+
+      test('avoids installing completion when auto install is disabled', () {
+        final installation = CompletionInstallation(
+          logger: logger,
+          isWindows: false,
+          environment: {'HOME': tempDir.path},
+          configuration: zshConfiguration,
+        );
+
+        File(path.join(tempDir.path, '.zshrc')).createSync();
+
+        installation.setAutoInstallEnabled(enabled: false);
+        reset(logger);
+        when(() => logger.level).thenReturn(Level.quiet);
+
+        installation.install('very_good');
+
+        verifyNever(() => logger.detail(any()));
+        verifyNever(() => logger.warn(any()));
+        verifyNever(() => logger.info(any()));
+
+        final completionConfiguration = CompletionConfiguration.fromFile(
+          installation.completionConfigurationFile,
+        );
+        expect(
+          completionConfiguration.installs.contains(
+            command: 'very_good',
+            systemShell: SystemShell.zsh,
+          ),
+          isFalse,
+          reason: 'Command should not be installed when disabled',
+        );
+      });
+
+      test('re-enables auto install when forced install is performed', () {
+        final installation = CompletionInstallation(
+          logger: logger,
+          isWindows: false,
+          environment: {'HOME': tempDir.path},
+          configuration: zshConfiguration,
+        );
+
+        File(path.join(tempDir.path, '.zshrc')).createSync();
+
+        installation.setAutoInstallEnabled(enabled: false);
+        expect(installation.isAutoInstallEnabled, isFalse);
+
+        installation.install('very_good', force: true);
+
+        expect(
+          installation.isAutoInstallEnabled,
+          isTrue,
+          reason: 'Forcing an install should re-enable auto install',
+        );
+      });
+
       test('installing completion for two different commands', () {
         final zshInstallation = CompletionInstallation(
           logger: logger,

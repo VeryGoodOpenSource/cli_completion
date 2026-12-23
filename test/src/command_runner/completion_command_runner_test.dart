@@ -108,6 +108,40 @@ void main() {
       );
     });
 
+    group('disable completion installation command', () {
+      test('is added when auto install is enabled', () {
+        final commandRunner = _TestCompletionCommandRunner();
+
+        expect(
+          commandRunner.commands.keys,
+          contains('disable-completion-auto-install'),
+        );
+      });
+
+      test('is not added when auto install is disabled', () {
+        final commandRunner = _TestNoAutoInstallCompletionCommandRunner();
+
+        expect(
+          commandRunner.commands.keys,
+          isNot(contains('disable-completion-auto-install')),
+        );
+      });
+
+      test('does not trigger auto install when run', () async {
+        final commandRunner = _TestCompletionCommandRunner()
+          ..mockCompletionInstallation = _MockCompletionInstallation();
+
+        await commandRunner.run(['disable-completion-auto-install']);
+
+        verifyNever(() => commandRunner.completionInstallation.install(any()));
+        verify(
+          () => commandRunner.completionInstallation.setAutoInstallEnabled(
+            enabled: false,
+          ),
+        ).called(1);
+      });
+    });
+
     group('print completion script command', () {
       test('is not added when auto install is enabled', () {
         final commandRunner = _TestCompletionCommandRunner();
